@@ -1,0 +1,59 @@
+<view class="page">
+  <!-- Ambient background -->
+  <view class="ambient">
+    <view class="ambient-orb orb-1"></view>
+    <view class="ambient-orb orb-2"></view>
+  </view>
+
+  <!-- Header -->
+  <view class="header" style="padding-top: {{statusBarHeight + 20}}px">
+    <view class="header-top">
+      <text class="greeting">NAS · Online</text>
+      <view class="status-dot"></view>
+    </view>
+    <view class="title-group">
+      <text class="title">工具箱</text>
+      <text class="subtitle">Swipe to explore your tools</text>
+    </view>
+  </view>
+
+  <!-- Card Carousel -->
+  <view class="carousel-wrap">
+    <swiper
+      class="carousel"
+      previous-margin="48rpx"
+      next-margin="48rpx"
+      current="{{currentIndex}}"
+      bindchange="onSwiperChange"
+      easing-function="easeInOutCubic"
+      duration="400"
+      circular="{{false}}"
+    >
+      <swiper-item
+        wx:for="{{tools}}"
+        wx:key="id"
+        class="swiper-item"
+      >
+        <tool-card
+          title="{{item.title}}"
+          desc="{{item.desc}}"
+          icon="{{item.icon}}"
+          accent="{{item.accent}}"
+          meta="{{item.meta}}"
+          url="{{item.url}}"
+          active="{{currentIndex === index}}"
+          bind:tap="onCardTap"
+        />
+      </swiper-item>
+    </swiper>
+  </view>
+
+  <!-- Indicator dots -->
+  <view class="indicator">
+    <view
+      wx:for="{{tools}}"
+      wx:key="id"
+      class="dot {{currentIndex === index ? 'dot-active' : ''}}"
+    ></view>
+  </view>
+</view>

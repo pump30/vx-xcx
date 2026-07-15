@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>NAS Portal</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root {
+  --bg-deep: #0a0a0f;
+  --bg-surface: #12121a;
+  --glass-bg: rgba(255, 255, 255, 0.03);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-highlight: rgba(255, 255, 255, 0.12);
+  --text-primary: #f0f0f5;
+  --text-secondary: rgba(240, 240, 245, 0.55);
+  --text-tertiary: rgba(240, 240, 245, 0.3);
+  --accent-cyan: #4aeadc;
+  --accent-violet: #8b5cf6;
+  --accent-amber: #f59e0b;
+  --accent-rose: #f43f5e;
+  --accent-blue: #3b82f6;
+  --accent-emerald: #10b981;
+  --card-width: 280px;
+  --card-height: 380px;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Outfit', -apple-system, sans-serif;
+  background: var(--bg-deep);
+  color: var(--text-primary);
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* Ambient Background */
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.ambient::before {
+  content: '';
+  position: absolute;
+  width: 600px;
+  height: 600px;
+  top: -200px;
+  right: -200px;
+  background: radial-gradient(circle, rgba(74, 234, 220, 0.08) 0%, transparent 70%);
+  animation: drift 20s ease-in-out infinite;
+}
+
+.ambient::after {
+  content: '';
+  position: absolute;
+  width: 500px;
+  height: 500px;
+  bottom: -150px;
+  left: -150px;
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.06) 0%, transparent 70%);
+  animation: drift 25s ease-in-out infinite reverse;
+}
+
+@keyframes drift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(30px, -20px) scale(1.05); }
+  66% { transform: translate(-20px, 15px) scale(0.95); }
+}
+
+/* Noise texture overlay */
+.noise {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  opacity: 0.035;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+}
+
+/* Header */
+.header {
+  position: relative;
+  z-index: 10;
+  padding: 60px 28px 20px;
+  animation: fadeDown 0.8s ease-out;
+}
+
+@keyframes fadeDown {
+  from { opacity: 0; transform: translateY(-20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 32px;
+}
+
+.greeting {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-secondary);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-emerald);
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.5);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(0.85); }
+}
+
+.title {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  line-height: 1.1;
+}
+
+.title span {
+  display: block;
+  font-size: 14px;
+  font-weight: 300;
+  color: var(--text-tertiary);
+  margin-top: 8px;
+  letter-spacing: 0;
+}
+
+/* Card Carousel */
+.carousel-container {
+  position: relative;
+  z-index: 10;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding: 20px 0;
+}
+
+.carousel {
+  display: flex;
+  gap: 20px;
+  padding: 40px 48px 40px 28px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  width: 100%;
+}
+
+.carousel::-webkit-scrollbar {
+  display: none;
+}
+
+/* Cards */
+.card {
+  flex-shrink: 0;
+  width: var(--card-width);
+  height: var(--card-height);
+  scroll-snap-align: center;
+  border-radius: 24px;
+  padding: 32px 28px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: scale(0.92) translateY(8px);
+  opacity: 0.6;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  overflow: hidden;
+  animation: cardIn 0.6s ease-out backwards;
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 24px;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent 50%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.card::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 30%),
+    var(--card-accent, rgba(74, 234, 220, 0.06)) 0%, transparent 50%);
+  pointer-events: none;
+  transition: opacity 0.3s;
+  opacity: 0;
+}
+
+.card:hover::after,
+.card.active::after {
+  opacity: 1;
+}
+
+.card.active {
+  transform: scale(1) translateY(0);
+  opacity: 1;
+  box-shadow: 0 20px 60px -10px rgba(0, 0, 0, 0.5),
+              0 0 0 1px var(--glass-highlight);
+}
+
+@keyframes cardIn {
+  from { opacity: 0; transform: scale(0.85) translateY(30px); }
+}
+
+.card:nth-child(1) { animation-delay: 0.1s; }
+.card:nth-child(2) { animation-delay: 0.2s; }
+.card:nth-child(3) { animation-delay: 0.3s; }
+.card:nth-child(4) { animation-delay: 0.4s; }
+.card:nth-child(5) { animation-delay: 0.5s; }
+.card:nth-child(6) { animation-delay: 0.6s; }
+
+/* Card Icon */
+.card-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+              background 0.3s;
+}
+
+.card.active .card-icon {
+  transform: scale(1.05);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* Card Content */
+.card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.card-title {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+}
+
+.card-desc {
+  font-size: 13px;
+  font-weight: 300;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.card-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--text-tertiary);
+  margin-top: 4px;
+}
+
+.card-meta-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* Card accent colors */
+.card[data-accent="cyan"] { --card-accent: rgba(74, 234, 220, 0.08); }
+.card[data-accent="violet"] { --card-accent: rgba(139, 92, 246, 0.08); }
+.card[data-accent="amber"] { --card-accent: rgba(245, 158, 11, 0.08); }
+.card[data-accent="rose"] { --card-accent: rgba(244, 63, 94, 0.08); }
+.card[data-accent="blue"] { --card-accent: rgba(59, 130, 246, 0.08); }
+.card[data-accent="emerald"] { --card-accent: rgba(16, 185, 129, 0.08); }
+
+.card[data-accent="cyan"] .card-icon { color: var(--accent-cyan); }
+.card[data-accent="violet"] .card-icon { color: var(--accent-violet); }
+.card[data-accent="amber"] .card-icon { color: var(--accent-amber); }
+.card[data-accent="rose"] .card-icon { color: var(--accent-rose); }
+.card[data-accent="blue"] .card-icon { color: var(--accent-blue); }
+.card[data-accent="emerald"] .card-icon { color: var(--accent-emerald); }
+
+/* Bottom Indicator */
+.indicator {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  padding: 24px 0 48px;
+  animation: fadeUp 0.8s ease-out 0.4s backwards;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--text-tertiary);
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dot.active {
+  width: 24px;
+  background: var(--text-primary);
+}
+
+/* Touch ripple effect */
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  transform: scale(0);
+  animation: rippleAnim 0.6s ease-out;
+  pointer-events: none;
+}
+
+@keyframes rippleAnim {
+  to { transform: scale(4); opacity: 0; }
+}
+</style>
+</head>
+<body>
+
+<div class="ambient"></div>
+<div class="noise"></div>
+
+<header class="header">
+  <div class="header-top">
+    <span class="greeting">NAS · Online</span>
+    <div class="status-dot"></div>
+  </div>
+  <h1 class="title">
+    工具箱
+    <span>Swipe to explore your tools</span>
+  </h1>
+</header>
+
+<div class="carousel-container">
+  <div class="carousel" id="carousel">
+    <div class="card" data-accent="cyan">
+      <div class="card-icon">
+        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <path d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/>
+        </svg>
+      </div>
+      <div class="card-body">
+        <h3 class="card-title">Files</h3>
+        <p class="card-desc">浏览和管理 NAS 上的所有文件与文件夹</p>
+        <div class="card-meta">
+          <span>2.4 TB used</span>
+          <span class="card-meta-dot"></span>
+          <span>8 TB total</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-accent="violet">
+      <div class="card-icon">
+        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/>
+          <polyline points="7.5,4.21 12,6.81 16.5,4.21"/>
+          <line x1="12" y1="22" x2="12" y2="12"/>
+        </svg>
+      </div>
+      <div class="card-body">
+        <h3 class="card-title">Docker</h3>
+        <p class="card-desc">管理容器、镜像与服务编排</p>
+        <div class="card-meta">
+          <span>12 running</span>
+          <span class="card-meta-dot"></span>
+          <span>3 stopped</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-accent="emerald">
+      <div class="card-icon">
+        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+        </svg>
+      </div>
+      <div class="card-body">
+        <h3 class="card-title">Monitor</h3>
+        <p class="card-desc">实时系统状态、CPU、内存与磁盘健康</p>
+        <div class="card-meta">
+          <span>CPU 23%</span>
+          <span class="card-meta-dot"></span>
+          <span>RAM 4.2 GB</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-accent="amber">
+      <div class="card-icon">
+        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <polyline points="4,17 10,11 4,5"/>
+          <line x1="12" y1="19" x2="20" y2="19"/>
+        </svg>
+      </div>
+      <div class="card-body">
+        <h3 class="card-title">Terminal</h3>
+        <p class="card-desc">远程 SSH 终端，随时连接 NAS</p>
+        <div class="card-meta">
+          <span>zsh</span>
+          <span class="card-meta-dot"></span>
+          <span>last: 2h ago</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-accent="rose">
+      <div class="card-icon">
+        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+          <circle cx="8.5" cy="8.5" r="1.5"/>
+          <polyline points="21,15 16,10 5,21"/>
+        </svg>
+      </div>
+      <div class="card-body">
+        <h3 class="card-title">Photos</h3>
+        <p class="card-desc">相册管理、AI 分类与时间线浏览</p>
+        <div class="card-meta">
+          <span>28,431 photos</span>
+          <span class="card-meta-dot"></span>
+          <span>142 GB</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-accent="blue">
+      <div class="card-icon">
+        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68 1.65 1.65 0 0010 3.17V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.32 9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/>
+        </svg>
+      </div>
+      <div class="card-body">
+        <h3 class="card-title">Settings</h3>
+        <p class="card-desc">网络、用户、权限与系统配置</p>
+        <div class="card-meta">
+          <span>v4.2.1</span>
+          <span class="card-meta-dot"></span>
+          <span>up 47 days</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="indicator" id="indicator">
+  <div class="dot active"></div>
+  <div class="dot"></div>
+  <div class="dot"></div>
+  <div class="dot"></div>
+  <div class="dot"></div>
+  <div class="dot"></div>
+</div>
+
+<script>
+const carousel = document.getElementById('carousel');
+const cards = document.querySelectorAll('.card');
+const dots = document.querySelectorAll('.dot');
+
+// Scroll-based active card detection
+function updateActiveCard() {
+  const scrollLeft = carousel.scrollLeft;
+  const containerWidth = carousel.offsetWidth;
+
+  let activeIndex = 0;
+  let minDistance = Infinity;
+
+  cards.forEach((card, index) => {
+    const cardCenter = card.offsetLeft + card.offsetWidth / 2 - carousel.offsetLeft;
+    const viewCenter = scrollLeft + containerWidth / 2;
+    const distance = Math.abs(cardCenter - viewCenter);
+
+    if (distance < minDistance) {
+      minDistance = distance;
+      activeIndex = index;
+    }
+
+    card.classList.remove('active');
+  });
+
+  cards[activeIndex].classList.add('active');
+
+  dots.forEach((dot, index) => {
+    dot.classList.toggle('active', index === activeIndex);
+  });
+}
+
+carousel.addEventListener('scroll', updateActiveCard, { passive: true });
+
+// Initial state
+setTimeout(() => {
+  cards[0].classList.add('active');
+  updateActiveCard();
+}, 100);
+
+// Touch ripple effect
+cards.forEach(card => {
+  card.addEventListener('touchstart', (e) => {
+    const rect = card.getBoundingClientRect();
+    const x = e.touches[0].clientX - rect.left;
+    const y = e.touches[0].clientY - rect.top;
+
+    const ripple = document.createElement('div');
+    ripple.className = 'ripple';
+    ripple.style.left = x + 'px';
+    ripple.style.top = y + 'px';
+    ripple.style.width = '20px';
+    ripple.style.height = '20px';
+    card.appendChild(ripple);
+
+    setTimeout(() => ripple.remove(), 600);
+  });
+
+  // Mouse glow follow (for desktop preview)
+  card.addEventListener('mousemove', (e) => {
+    const rect = card.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
+    card.style.setProperty('--mouse-x', x + '%');
+    card.style.setProperty('--mouse-y', y + '%');
+  });
+});
+
+// Dot click navigation
+dots.forEach((dot, index) => {
+  dot.addEventListener('click', () => {
+    cards[index].scrollIntoView({
+      behavior: 'smooth',
+      block: 'nearest',
+      inline: 'center'
+    });
+  });
+});
+
+// Keyboard navigation (for desktop testing)
+document.addEventListener('keydown', (e) => {
+  const activeCard = document.querySelector('.card.active');
+  const currentIndex = Array.from(cards).indexOf(activeCard);
+
+  if (e.key === 'ArrowRight' && currentIndex < cards.length - 1) {
+    cards[currentIndex + 1].scrollIntoView({ behavior: 'smooth', inline: 'center' });
+  } else if (e.key === 'ArrowLeft' && currentIndex > 0) {
+    cards[currentIndex - 1].scrollIntoView({ behavior: 'smooth', inline: 'center' });
+  }
+});
+</script>
+</body>
+</html>
