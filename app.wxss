@@ -1,0 +1,11 @@
+page {
+  background-color: #0a0a0f;
+  font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+  color: #f0f0f5;
+  overflow: hidden;
+}
+
+/* Reset */
+view, text, image {
+  box-sizing: border-box;
+}

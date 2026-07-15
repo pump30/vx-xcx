@@ -1,0 +1,38 @@
+{
+  "description": "NAS 工具箱",
+  "packOptions": {
+    "ignore": [
+      { "type": "file", "value": "prototype.html" },
+      { "type": "file", "value": "prototype-mobile.png" },
+      { "type": "file", "value": "PLAN.md" }
+    ]
+  },
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "preloadBackgroundData": false,
+    "minified": true,
+    "newFeature": true,
+    "coverView": true,
+    "nodeModules": false,
+    "autoAudits": false,
+    "showShadowRootInWxmlPanel": true,
+    "scopeDataCheck": false,
+    "checkInvalidKey": true,
+    "checkSiteMap": true,
+    "uploadWithSourceMap": true,
+    "compileHotReLoad": true,
+    "babelSetting": {
+      "ignore": [],
+      "disablePlugins": [],
+      "outputPath": ""
+    }
+  },
+  "compileType": "miniprogram",
+  "libVersion": "3.4.6",
+  "appid": "",
+  "projectname": "nas-toolbox",
+  "condition": {}
+}

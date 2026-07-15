@@ -1,0 +1,13 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/webview/webview"
+  ],
+  "window": {
+    "navigationStyle": "custom",
+    "backgroundColor": "#0a0a0f",
+    "backgroundColorTop": "#0a0a0f",
+    "backgroundColorBottom": "#0a0a0f"
+  },
+  "sitemapLocation": "sitemap.json"
+}
