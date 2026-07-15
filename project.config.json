@@ -2,10 +2,20 @@
   "description": "NAS 工具箱",
   "packOptions": {
     "ignore": [
-      { "type": "file", "value": "prototype.html" },
-      { "type": "file", "value": "prototype-mobile.png" },
-      { "type": "file", "value": "PLAN.md" }
-    ]
+      {
+        "value": "prototype.html",
+        "type": "file"
+      },
+      {
+        "value": "prototype-mobile.png",
+        "type": "file"
+      },
+      {
+        "value": "PLAN.md",
+        "type": "file"
+      }
+    ],
+    "include": []
   },
   "setting": {
     "urlCheck": false,
@@ -28,11 +38,25 @@
       "ignore": [],
       "disablePlugins": [],
       "outputPath": ""
-    }
+    },
+    "compileWorklet": false,
+    "uglifyFileName": false,
+    "packNpmManually": false,
+    "packNpmRelationList": [],
+    "minifyWXSS": true,
+    "minifyWXML": true,
+    "localPlugins": false,
+    "disableUseStrict": false,
+    "useCompilerPlugins": false,
+    "condition": false,
+    "swc": false,
+    "disableSWC": true
   },
   "compileType": "miniprogram",
   "libVersion": "3.4.6",
-  "appid": "",
+  "appid": "wx3379e331d0d7d70e",
   "projectname": "nas-toolbox",
-  "condition": {}
+  "condition": {},
+  "simulatorPluginLibVersion": {},
+  "editorSetting": {}
 }
