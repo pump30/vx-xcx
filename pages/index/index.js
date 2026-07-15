@@ -1,5 +1,4 @@
 const { tools } = require('../../utils/tools')
-const app = getApp()
 
 Page({
   data: {
@@ -20,9 +19,8 @@ Page({
   onCardTap(e) {
     const { url } = e.detail
     if (!url) return
-    const fullUrl = app.globalData.nasBaseUrl + url
     wx.navigateTo({
-      url: `/pages/webview/webview?url=${encodeURIComponent(fullUrl)}`
+      url: `/pages/webview/webview?url=${encodeURIComponent(url)}`
     })
   }
 })
